@@ -178,13 +178,13 @@
       const w1 = limparNumero(d.whats_resp1);
       const btnW1 = document.getElementById('link-whats1');
       btnW1.innerText = `WhatsApp: ${d.nome_resp1 || 'Responsável 1'}`;
-      btnW1.href = `https://+wa.me/55${w1}?text=${msg}`;
+      btnW1.href = `https://wa.me/55${w1}?text=${msg}`;
 
       if (d.whats_resp2) {
         const w2 = limparNumero(d.whats_resp2);
         const btnW2 = document.getElementById('link-whats2');
         btnW2.innerText = `WhatsApp: ${d.nome_resp2 || 'Responsável 2'}`;
-        btnW2.href = `https://+wa.me/55${w2}?text=${msg}`;
+        btnW2.href = `https://wa.me/55${w2}?text=${msg}`;
         btnW2.classList.remove('hidden');
       }
 
