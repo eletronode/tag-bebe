@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Identificação Inteligente</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --primary: #4A90E2;
+      --danger: #E53E3E;
+      --success: #25D366;
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --text: #2D3748;
+      --muted: #718096;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 16px; }
+    .container { width: 100%; max-width: 440px; }
+    .card { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .header { text-align: center; border-bottom: 1px solid #EDF2F7; padding-bottom: 16px; margin-bottom: 16px; }
+    .badge { display: inline-block; background: #EBF8FF; color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 24px; color: #1A202C; }
+    .alert-box { background: #FFF5F5; border-left: 4px solid var(--danger); padding: 12px; border-radius: 8px; margin-bottom: 14px; }
+    .alert-title { color: var(--danger); font-weight: 700; font-size: 13px; text-transform: uppercase; margin-bottom: 4px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .info-item { background: #F7FAFC; padding: 10px; border-radius: 10px; }
+    .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .value { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; margin-bottom: 10px; transition: opacity 0.2s; }
+    .btn:active { opacity: 0.85; }
+    .btn-whats { background: var(--success); color: white; }
+    .btn-call { background: var(--primary); color: white; }
+    .btn-outline { background: transparent; border: 1px solid #CBD5E0; color: var(--muted); font-size: 13px; padding: 10px; }
+    input, textarea { width: 100%; padding: 12px; border: 1px solid #CBD5E0; border-radius: 10px; margin-top: 4px; margin-bottom: 12px; font-size: 14px; }
+    .hidden { display: none; }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loading" class="card" style="text-align:center;">Carregando informações da tag...</div>
+
+    <div id="not-found" class="card hidden" style="text-align:center;">
+      <h2>Tag não encontrada</h2>
+      <p style="color:var(--muted); font-size:14px;">Verifique se o link da placa NFC está correto ou entre em contato com o suporte.</p>
+    </div>
+
+    <div id="view-profile" class="hidden">
+      <div class="card">
+        <div class="header">
+          <span class="badge">IDENTIFICAÇÃO DE EMERGÊNCIA</span>
+          <h1 id="disp-nome">--</h1>
+        </div>
+
+        <div class="alert-box">
+          <div class="alert-title">Alergias e Restrições</div>
+          <div id="disp-alergias" style="font-weight:600; font-size:15px;">Nenhuma registrada</div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="label">Tipo Sanguíneo</div>
+            <div class="value" id="disp-sangue">--</div>
+          </div>
+          <div class="info-item">
+            <div class="label">Plano de Saúde</div>
+            <div class="value" id="disp-plano">--</div>
+          </div>
+        </div>
+
+        <div class="info-item" style="margin-bottom: 16px;">
+          <div class="label">Pediatra</div>
+          <div class="value" id="disp-pediatra">--</div>
+        </div>
+
+        <a id="link-whats1" href="#" target="_blank" class="btn btn-whats">WhatsApp Responsável 1</a>
+        <a id="link-whats2" href="#" target="_blank" class="btn btn-whats hidden">WhatsApp Responsável 2</a>
+        <a id="link-pediatra" href="#" class="btn btn-call hidden">Ligar para Pediatra</a>
+      </div>
+
+      <button onclick="abrirEdicao()" class="btn btn-outline">Sou o responsável (Editar dados)</button>
+    </div>
+
+    <div id="view-form" class="card hidden">
+      <h2 id="form-title" style="margin-top:0;">Ativar Placa NFC</h2>
+      <p id="form-subtitle" style="font-size:13px; color:var(--muted);">Preencha os dados do bebê e crie um PIN de 4 dígitos para futuras alterações.</p>
+
+      <label class="label">Nome da Criança *</label>
+      <input type="text" id="in-nome" placeholder="Ex: Vicente Silva">
+
+      <label class="label">Tipo Sanguíneo</label>
+      <input type="text" id="in-sangue" placeholder="Ex: O+ ou Não sei">
+
+      <label class="label">Alergias / Observações Médicas</label>
+      <textarea id="in-alergias" rows="2" placeholder="Ex: Alergia a APLV ou Nenhuma"></textarea>
+
+      <label class="label">Plano de Saúde / Carteirinha</label>
+      <input type="text" id="in-plano" placeholder="Ex: Unimed - 0000000">
+
+      <label class="label">Nome do Pediatra</label>
+      <input type="text" id="in-pediatra" placeholder="Ex: Dr. Carlos">
+
+      <label class="label">Telefone do Pediatra (com DDD)</label>
+      <input type="tel" id="in-tel-pediatra" placeholder="Ex: 91999999999">
+
+      <label class="label">Nome Responsável 1 *</label>
+      <input type="text" id="in-resp1" placeholder="Ex: Mãe (Ana)">
+
+      <label class="label">WhatsApp Responsável 1 (com DDD) *</label>
+      <input type="tel" id="in-whats1" placeholder="Ex: 91988888888">
+
+      <label class="label">Nome Responsável 2 (Opcional)</label>
+      <input type="text" id="in-resp2" placeholder="Ex: Pai (João)">
+
+      <label class="label">WhatsApp Responsável 2 (com DDD)</label>
+      <input type="tel" id="in-whats2" placeholder="Ex: 91977777777">
+
+      <div id="pin-setup-area">
+        <label class="label" style="color:var(--danger);">Crie um PIN de Segurança (4 números) *</label>
+        <input type="password" id="in-pin" maxlength="6" placeholder="Guarde este número para editar depois">
+      </div>
+
+      <button onclick="salvarDados()" class="btn btn-call">Salvar Informações</button>
+      <button id="btn-cancelar" onclick="cancelarEdicao()" class="btn btn-outline hidden">Cancelar</button>
+    </div>
+
+    <div class="footer">Sistema de Identificação Inteligente</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://gpuhhkwujbicpjkpdphz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_pnxDLcY_NENC4sB7h46Lmg_9_eem5tY';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const params = new URLSearchParams(window.location.search);
+    const tagId = params.get('id');
+    let perfilAtual = null;
+
+    async function iniciar() {
+      if (!tagId) {
+        mostrar('not-found');
+        return;
+      }
+
+      const { data, error } = await db
+        .from('perfis_nfc')
+        .select('*')
+        .eq('id', tagId)
+        .single();
+
+      if (error || !data) {
+        mostrar('not-found');
+        return;
+      }
+
+      perfilAtual = data;
+
+      if (!data.ativado) {
+        document.getElementById('form-title').innerText = 'Ativar Nova Placa';
+        mostrar('view-form');
+      } else {
+        preencherTelaPublica(data);
+        mostrar('view-profile');
+      }
+    }
+
+    function preencherTelaPublica(d) {
+      document.getElementById('disp-nome').innerText = d.nome_bebe || 'Sem nome';
+      document.getElementById('disp-alergias').innerText = d.alergias || 'Nenhuma alergia registrada';
+      document.getElementById('disp-sangue').innerText = d.tipo_sanguineo || 'Não informado';
+      document.getElementById('disp-plano').innerText = d.plano_saude || 'Não informado';
+      document.getElementById('disp-pediatra').innerText = d.pediatra || 'Não informado';
+
+      const msg = encodeURIComponent(`Olá! Encontrei a identificação de emergência de ${d.nome_bebe}.`);
+      const w1 = limparNumero(d.whats_resp1);
+      const btnW1 = document.getElementById('link-whats1');
+      btnW1.innerText = `WhatsApp: ${d.nome_resp1 || 'Responsável 1'}`;
+      btnW1.href = `https://wa.me{w1}?text=${msg}`;
+
+      if (d.whats_resp2) {
+        const w2 = limparNumero(d.whats_resp2);
+        const btnW2 = document.getElementById('link-whats2');
+        btnW2.innerText = `WhatsApp: ${d.nome_resp2 || 'Responsável 2'}`;
+        btnW2.href = `https://wa.me{w2}?text=${msg}`;
+        btnW2.classList.remove('hidden');
+      }
+
+      if (d.tel_pediatra) {
+        const btnPed = document.getElementById('link-pediatra');
+        btnPed.href = `tel:+55${limparNumero(d.tel_pediatra)}`;
+        btnPed.classList.remove('hidden');
+      }
+    }
+
+    function abrirEdicao() {
+      const pinDigitado = prompt('Digite o PIN de segurança cadastrado na ativação:');
+      if (!pinDigitado) return;
+
+      if (pinDigitado !== perfilAtual.pin_edicao) {
+        alert('PIN incorreto.');
+        return;
+      }
+
+      document.getElementById('form-title').innerText = 'Editar Informações';
+      document.getElementById('form-subtitle').innerText = 'Atualize os dados abaixo e clique em salvar.';
+      document.getElementById('pin-setup-area').classList.add('hidden');
+      document.getElementById('btn-cancelar').classList.remove('hidden');
+
+      document.getElementById('in-nome').value = perfilAtual.nome_bebe || '';
+      document.getElementById('in-sangue').value = perfilAtual.tipo_sanguineo || '';
+      document.getElementById('in-alergias').value = perfilAtual.alergias || '';
+      document.getElementById('in-plano').value = perfilAtual.plano_saude || '';
+      document.getElementById('in-pediatra').value = perfilAtual.pediatra || '';
+      document.getElementById('in-tel-pediatra').value = perfilAtual.tel_pediatra || '';
+      document.getElementById('in-resp1').value = perfilAtual.nome_resp1 || '';
+      document.getElementById('in-whats1').value = perfilAtual.whats_resp1 || '';
+      document.getElementById('in-resp2').value = perfilAtual.nome_resp2 || '';
+      document.getElementById('in-whats2').value = perfilAtual.whats_resp2 || '';
+
+      mostrar('view-form');
+    }
+
+    async function salvarDados() {
+      const nome = document.getElementById('in-nome').value.trim();
+      const resp1 = document.getElementById('in-resp1').value.trim();
+      const whats1 = document.getElementById('in-whats1').value.trim();
+      const pin = document.getElementById('in-pin').value.trim();
+
+      if (!nome || !resp1 || !whats1) {
+        alert('Preencha pelo menos o nome da criança, o nome e o WhatsApp do Responsável 1.');
+        return;
+      }
+
+      if (!perfilAtual.ativado && pin.length < 4) {
+        alert('Crie um PIN de pelo menos 4 dígitos.');
+        return;
+      }
+
+      const payload = {
+        ativado: true,
+        nome_bebe: nome,
+        tipo_sanguineo: document.getElementById('in-sangue').value.trim(),
+        alergias: document.getElementById('in-alergias').value.trim(),
+        plano_saude: document.getElementById('in-plano').value.trim(),
+        pediatra: document.getElementById('in-pediatra').value.trim(),
+        tel_pediatra: document.getElementById('in-tel-pediatra').value.trim(),
+        nome_resp1: resp1,
+        whats_resp1: whats1,
+        nome_resp2: document.getElementById('in-resp2').value.trim(),
+        whats_resp2: document.getElementById('in-whats2').value.trim(),
+        atualizado_em: new Date().toISOString()
+      };
+
+      if (!perfilAtual.ativado) {
+        payload.pin_edicao = pin;
+      }
+
+      const { error } = await db
+        .from('perfis_nfc')
+        .update(payload)
+        .eq('id', tagId);
+
+      if (error) {
+        alert('Erro ao salvar. Tente novamente.');
+        return;
+      }
+
+      alert('Informações salvas com sucesso!');
+      window.location.reload();
+    }
+
+    function cancelarEdicao() {
+      mostrar('view-profile');
+    }
+
+    function limparNumero(num) {
+      return (num || '').replace(/\D/g, '');
+    }
+
+    function mostrar(idTela) {
+      ['loading', 'not-found', 'view-profile', 'view-form'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(idTela).classList.remove('hidden');
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
