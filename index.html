@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-dark: #0B1120;
@@ -117,7 +117,7 @@
         <li><span class="check-icon">✓</span> Dados editáveis a qualquer momento com PIN</li>
         <li><span class="check-icon">✓</span> Personalizado em 3D com o nome da criança</li>
       </ul>
-      <a href="https://wa.me." target="_blank" class="btn btn-whats">
+      <a href="https://wa.me/5591988033334" target="_blank" class="btn btn-whats">
         Encomendar Minha Placa Agora
       </a>
     </div>
@@ -218,7 +218,7 @@
     <div class="footer">SafeTag Kids • Proteção Inteligente</div>
   </div>
   <script>
-    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_URL = 'https://' + 'gpuhhkwujbicpjkpdphz.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWhoa3d1amJpY3Bqa3BkcGh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjIyMTAsImV4cCI6MjExMzUzODIxMH0.DR2G2bzxbzjZL0w5Yw_yri1SnsbUcOcTnm8LbzA8qTs';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -265,13 +265,13 @@
       const w1 = limparNumero(d.whats_resp1);
       const btnW1 = document.getElementById('link-whats1');
       btnW1.innerText = `WhatsApp: ${d.nome_resp1 || 'Responsável 1'}`;
-      btnW1.href = `https://wa.me{w1}?text=${msg}`;
+      btnW1.href = 'https://' + 'wa.me/55' + w1 + '?text=' + msg;
 
       if (d.whats_resp2) {
         const w2 = limparNumero(d.whats_resp2);
         const btnW2 = document.getElementById('link-whats2');
         btnW2.innerText = `WhatsApp: ${d.nome_resp2 || 'Responsável 2'}`;
-        btnW2.href = `https://wa.me{w2}?text=${msg}`;
+        btnW2.href = 'https://' + 'wa.me/55' + w2 + '?text=' + msg;
         btnW2.classList.remove('hidden');
       }
 
