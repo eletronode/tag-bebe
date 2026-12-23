@@ -358,7 +358,7 @@
       }
 
       alert('Informações salvas com sucesso!');
-      window.location.reload();
+      window.location.href = window.location.pathname + '?id=' + tagId;
     }
 
     function cancelarEdicao() {
