@@ -3,107 +3,196 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Identificação Inteligente</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>SafeTag Kids • Identificação Inteligente NFC</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
-      --primary: #4A90E2;
-      --danger: #E53E3E;
-      --success: #25D366;
-      --bg: #F4F7FA;
-      --card: #FFFFFF;
-      --text: #2D3748;
-      --muted: #718096;
+      --bg-dark: #0B1120;
+      --bg-gradient: radial-gradient(circle at top center, #1E293B 0%, #0B1120 75%);
+      --card-bg: rgba(30, 41, 59, 0.72);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --input-bg: rgba(15, 23, 42, 0.65);
+      --primary: #38BDF8;
+      --danger: #F87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --success: #22C55E;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 16px; }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-dark);
+      background-image: var(--bg-gradient);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
     .container { width: 100%; max-width: 440px; }
-    .card { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
-    .header { text-align: center; border-bottom: 1px solid #EDF2F7; padding-bottom: 16px; margin-bottom: 16px; }
-    .badge { display: inline-block; background: #EBF8FF; color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px; margin-bottom: 8px; }
-    h1 { margin: 0; font-size: 24px; color: #1A202C; }
-    .alert-box { background: #FFF5F5; border-left: 4px solid var(--danger); padding: 12px; border-radius: 8px; margin-bottom: 14px; }
-    .alert-title { color: var(--danger); font-weight: 700; font-size: 13px; text-transform: uppercase; margin-bottom: 4px; }
+    .brand-bar {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 18px; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; color: var(--primary);
+    }
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+    .header { text-align: center; border-bottom: 1px solid var(--card-border); padding-bottom: 18px; margin-bottom: 18px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--primary); font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      padding: 5px 14px; border-radius: 99px; margin-bottom: 10px; text-transform: uppercase;
+    }
+    .pulse-dot { width: 7px; height: 7px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 8px var(--primary); }
+    h1 { margin: 0; font-size: 26px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.5px; }
+    h2 { margin: 0 0 6px; font-size: 21px; font-weight: 700; color: #FFFFFF; }
+    .alert-box {
+      background: var(--danger-bg); border: 1px solid rgba(248, 113, 113, 0.35);
+      border-left: 4px solid var(--danger); padding: 14px; border-radius: 14px; margin-bottom: 16px;
+    }
+    .alert-title { color: var(--danger); font-weight: 800; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 4px; }
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .info-item { background: #F7FAFC; padding: 10px; border-radius: 10px; }
-    .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
-    .value { font-size: 15px; font-weight: 600; margin-top: 2px; }
-    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; margin-bottom: 10px; transition: opacity 0.2s; }
-    .btn:active { opacity: 0.85; }
-    .btn-whats { background: var(--success); color: white; }
-    .btn-call { background: var(--primary); color: white; }
-    .btn-outline { background: transparent; border: 1px solid #CBD5E0; color: var(--muted); font-size: 13px; padding: 10px; }
-    input, textarea { width: 100%; padding: 12px; border: 1px solid #CBD5E0; border-radius: 10px; margin-top: 4px; margin-bottom: 12px; font-size: 14px; }
-    .hidden { display: none; }
-    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+    .info-item { background: var(--input-bg); border: 1px solid var(--card-border); padding: 12px 14px; border-radius: 14px; }
+    .label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .value { font-size: 15px; font-weight: 700; color: #F1F5F9; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px;
+      border: none; border-radius: 14px; font-size: 15px; font-weight: 700; text-decoration: none;
+      cursor: pointer; margin-bottom: 10px; transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.9; }
+    .btn-whats { background: linear-gradient(135deg, #25D366 0%, #16A34A 100%); color: #FFFFFF; box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25); }
+    .btn-primary { background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%); color: #FFFFFF; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3); }
+    .btn-outline { background: rgba(15, 23, 42, 0.45); border: 1px solid var(--card-border); color: var(--muted); font-size: 13px; padding: 12px; }
+    input, textarea {
+      width: 100%; padding: 13px 14px; background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 12px; color: #FFFFFF; margin-bottom: 14px; font-size: 14px; outline: none; transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); }
+    input::placeholder, textarea::placeholder { color: #64748B; }
+    .feature-list { list-style: none; padding: 0; margin: 16px 0; }
+    .feature-list li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #CBD5E1; margin-bottom: 10px; }
+    .check-icon { color: var(--primary); font-weight: 800; }
+    .hidden { display: none !important; }
+    .footer { text-align: center; font-size: 12px; color: #64748B; margin-top: 18px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div id="loading" class="card" style="text-align:center;">Carregando informações da tag...</div>
-
-    <div id="not-found" class="card hidden" style="text-align:center;">
-      <h2>Tag não encontrada</h2>
-      <p style="color:var(--muted); font-size:14px;">Verifique se o link da placa NFC está correto ou entre em contato com o suporte.</p>
+    <div class="brand-bar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <span>SAFETAG KIDS</span>
     </div>
 
+    <div id="loading" class="card" style="text-align:center; padding: 40px 20px;">
+      <div style="color: var(--primary); font-weight: 700;">Conectando à identificação...</div>
+      <div style="font-size: 13px; color: var(--muted); margin-top: 6px;">Aguarde um instante</div>
+    </div>
+
+    <div id="not-found" class="card hidden">
+      <div style="text-align: center;">
+        <span class="badge"><span class="pulse-dot"></span> Eletronode</span>
+        <h1>Proteção Inteligente para quem você mais ama</h1>
+        <p style="color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 10px;">
+          Aproxime qualquer celular da placa na mochila e acesse instantaneamente contatos de emergência, alergias e pediatra — sem precisar instalar aplicativos.
+        </p>
+      </div>
+      <ul class="feature-list">
+        <li><span class="check-icon">✓</span> Resistente à água e sem necessidade de bateria</li>
+        <li><span class="check-icon">✓</span> Botão direto para WhatsApp dos pais com 1 toque</li>
+        <li><span class="check-icon">✓</span> Dados editáveis a qualquer momento com PIN</li>
+        <li><span class="check-icon">✓</span> Personalizado em 3D com o nome da criança</li>
+      </ul>
+      <a href="https://wa.me." target="_blank" class="btn btn-whats">
+        Encomendar Minha Placa Agora
+      </a>
+    </div>
     <div id="view-profile" class="hidden">
       <div class="card">
         <div class="header">
-          <span class="badge">IDENTIFICAÇÃO DE EMERGÊNCIA</span>
+          <span class="badge"><span class="pulse-dot"></span> Identificação de Emergência</span>
           <h1 id="disp-nome">--</h1>
         </div>
 
         <div class="alert-box">
-          <div class="alert-title">Alergias e Restrições</div>
-          <div id="disp-alergias" style="font-weight:600; font-size:15px;">Nenhuma registrada</div>
+          <div class="alert-title">⚠️ Alergias e Restrições Médicas</div>
+          <div id="disp-alergias" style="font-weight: 700; font-size: 15px; color: #FECACA;">Nenhuma registrada</div>
         </div>
 
         <div class="info-grid">
           <div class="info-item">
-            <div class="label">Tipo Sanguíneo</div>
+            <span class="label">Tipo Sanguíneo</span>
             <div class="value" id="disp-sangue">--</div>
           </div>
           <div class="info-item">
-            <div class="label">Plano de Saúde</div>
+            <span class="label">Plano de Saúde</span>
             <div class="value" id="disp-plano">--</div>
           </div>
         </div>
 
-        <div class="info-item" style="margin-bottom: 16px;">
-          <div class="label">Pediatra</div>
+        <div class="info-item" style="margin-bottom: 18px;">
+          <span class="label">Pediatra Responsável</span>
           <div class="value" id="disp-pediatra">--</div>
         </div>
 
         <a id="link-whats1" href="#" target="_blank" class="btn btn-whats">WhatsApp Responsável 1</a>
         <a id="link-whats2" href="#" target="_blank" class="btn btn-whats hidden">WhatsApp Responsável 2</a>
-        <a id="link-pediatra" href="#" class="btn btn-call hidden">Ligar para Pediatra</a>
+        <a id="link-pediatra" href="#" class="btn btn-primary hidden">Ligar para Pediatra</a>
       </div>
 
-      <button onclick="abrirEdicao()" class="btn btn-outline">Sou o responsável (Editar dados)</button>
+      <button onclick="abrirEdicao()" class="btn btn-outline">🔒 Sou o responsável (Editar informações)</button>
     </div>
 
     <div id="view-form" class="card hidden">
-      <h2 id="form-title" style="margin-top:0;">Ativar Placa NFC</h2>
-      <p id="form-subtitle" style="font-size:13px; color:var(--muted);">Preencha os dados do bebê e crie um PIN de 4 dígitos para futuras alterações.</p>
+      <div style="margin-bottom: 18px; border-bottom: 1px solid var(--card-border); padding-bottom: 14px;">
+        <span class="badge"><span class="pulse-dot"></span> Configuração da Tag</span>
+        <h2 id="form-title">Ativar Nova Placa</h2>
+        <p id="form-subtitle" style="font-size: 13px; color: var(--muted); margin: 0;">
+          Preencha a ficha abaixo e crie um PIN numérico para proteger suas futuras alterações.
+        </p>
+      </div>
 
       <label class="label">Nome da Criança *</label>
       <input type="text" id="in-nome" placeholder="Ex: Vicente Silva">
 
-      <label class="label">Tipo Sanguíneo</label>
-      <input type="text" id="in-sangue" placeholder="Ex: O+ ou Não sei">
+      <div class="info-grid" style="margin-bottom: 0;">
+        <div>
+          <label class="label">Tipo Sanguíneo</label>
+          <input type="text" id="in-sangue" placeholder="Ex: O+ ou Não sei">
+        </div>
+        <div>
+          <label class="label">Plano de Saúde</label>
+          <input type="text" id="in-plano" placeholder="Ex: Unimed">
+        </div>
+      </div>
 
       <label class="label">Alergias / Observações Médicas</label>
       <textarea id="in-alergias" rows="2" placeholder="Ex: Alergia a APLV ou Nenhuma"></textarea>
 
-      <label class="label">Plano de Saúde / Carteirinha</label>
-      <input type="text" id="in-plano" placeholder="Ex: Unimed - 0000000">
-
-      <label class="label">Nome do Pediatra</label>
-      <input type="text" id="in-pediatra" placeholder="Ex: Dr. Carlos">
-
-      <label class="label">Telefone do Pediatra (com DDD)</label>
-      <input type="tel" id="in-tel-pediatra" placeholder="Ex: 91999999999">
+      <div class="info-grid" style="margin-bottom: 0;">
+        <div>
+          <label class="label">Nome do Pediatra</label>
+          <input type="text" id="in-pediatra" placeholder="Ex: Dr. Carlos">
+        </div>
+        <div>
+          <label class="label">Tel. Pediatra (DDD)</label>
+          <input type="tel" id="in-tel-pediatra" placeholder="Ex: 91999999999">
+        </div>
+      </div>
 
       <label class="label">Nome Responsável 1 *</label>
       <input type="text" id="in-resp1" placeholder="Ex: Mãe (Ana)">
@@ -118,21 +207,19 @@
       <input type="tel" id="in-whats2" placeholder="Ex: 91977777777">
 
       <div id="pin-setup-area">
-        <label class="label" style="color:var(--danger);">Crie um PIN de Segurança (4 números) *</label>
+        <label class="label" style="color: var(--danger);">Crie um PIN de Segurança (4 a 6 números) *</label>
         <input type="password" id="in-pin" maxlength="6" placeholder="Guarde este número para editar depois">
       </div>
 
-      <button onclick="salvarDados()" class="btn btn-call">Salvar Informações</button>
+      <button onclick="salvarDados()" class="btn btn-primary">Salvar e Ativar Placa</button>
       <button id="btn-cancelar" onclick="cancelarEdicao()" class="btn btn-outline hidden">Cancelar</button>
     </div>
 
-    <div class="footer">Sistema de Identificação Inteligente</div>
+    <div class="footer">SafeTag Kids • Proteção Inteligente</div>
   </div>
-
   <script>
-    const SUPABASE_URL = 'https://gpuhhkwujbicpjkpdphz.supabase.co';
+    const SUPABASE_URL = 'https://supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWhoa3d1amJpY3Bqa3BkcGh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjIyMTAsImV4cCI6MjExMzUzODIxMH0.DR2G2bzxbzjZL0w5Yw_yri1SnsbUcOcTnm8LbzA8qTs';
-
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const params = new URLSearchParams(window.location.search);
@@ -178,13 +265,13 @@
       const w1 = limparNumero(d.whats_resp1);
       const btnW1 = document.getElementById('link-whats1');
       btnW1.innerText = `WhatsApp: ${d.nome_resp1 || 'Responsável 1'}`;
-      btnW1.href = `https://wa.me/55${w1}?text=${msg}`;
+      btnW1.href = `https://wa.me{w1}?text=${msg}`;
 
       if (d.whats_resp2) {
         const w2 = limparNumero(d.whats_resp2);
         const btnW2 = document.getElementById('link-whats2');
         btnW2.innerText = `WhatsApp: ${d.nome_resp2 || 'Responsável 2'}`;
-        btnW2.href = `https://wa.me/55${w2}?text=${msg}`;
+        btnW2.href = `https://wa.me{w2}?text=${msg}`;
         btnW2.classList.remove('hidden');
       }
 
@@ -291,3 +378,5 @@
   </script>
 </body>
 </html>
+
+    
