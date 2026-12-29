@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeTag Kids • Painel Administrativo</title>
+  <script>
+    document.write('<scr' + 'ipt src="https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+  </script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: #0B1120; color: #F8FAFC; display: flex; justify-content: center; padding: 24px 16px; }
+    .container { width: 100%; max-width: 560px; }
+    .card { background: #1E293B; border: 1px solid rgba(148,163,184,0.2); border-radius: 18px; padding: 22px; margin-bottom: 16px; }
+    h1 { margin: 0 0 6px; font-size: 22px; color: #38BDF8; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    label { display: block; font-size: 11px; color: #94A3B8; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 12px; background: #0F172A; border: 1px solid #334155; border-radius: 10px; color: #FFF; margin-bottom: 12px; font-size: 14px; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 11px; font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 8px; }
+    .btn-primary { background: #38BDF8; color: #0B1120; }
+    .btn-success { background: #22C55E; color: #FFF; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; margin: 0; border-radius: 8px; }
+    .btn-danger { background: rgba(239,68,68,0.2); color: #F87171; border: 1px solid #EF4444; }
+    .tag-row { background: #0F172A; border: 1px solid #334155; padding: 12px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 700; text-transform: uppercase; }
+    .b-basico { background: #1E3A8A; color: #93C5FD; }
+    .b-plus { background: #064E3B; color: #6EE7B7; }
+    .b-vip { background: #701A75; color: #F0ABFC; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TELA DE LOGIN -->
+    <div id="login-box" class="card">
+      <h1>🔒 Acesso Restrito Admin</h1>
+      <p style="font-size:13px; color:#94A3B8; margin-top:0;">Entre com seu e-mail e senha cadastrados no Supabase Auth.</p>
+      <label>E-mail Administrador</label>
+      <input type="email" id="admin-email" placeholder="seuemail@dominio.com">
+      <label>Senha</label>
+      <input type="password" id="admin-pass" placeholder="••••••••">
+      <button onclick="fazerLogin()" class="btn btn-primary">Entrar no Painel</button>
+    </div>
+
+    <!-- PAINEL LOGADO -->
+    <div id="admin-panel" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h1>🛡️ Gerador de Tags</h1>
+          <button onclick="sair()" class="btn btn-sm btn-danger">Sair</button>
+        </div>
+
+        <label>Código da Nova Tag (Gerado Aleatoriamente)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="novo-id" style="margin-bottom:12px; font-weight:700; letter-spacing:1px;">
+          <button onclick="gerarCodigoAleatorio()" class="btn btn-primary" style="width:auto; padding:0 16px; height:43px;">🎲 Novo</button>
+        </div>
+
+        <label>Plano Contratado pelo Cliente</label>
+        <select id="novo-plano">
+          <option value="basico">Plano Essencial (R$ 39,90)</option>
+          <option value="plus">Plano Proteção Plus (R$ 54,90)</option>
+          <option value="vip">Plano VIP GPS (R$ 79,90)</option>
+        </select>
+
+        <button onclick="criarTag()" class="btn btn-success">+ Criar Tag e Copiar Link NFC</button>
+      </div>
+
+      <div class="card">
+        <h2>📋 Tags Cadastradas (<span id="total-tags">0</span>)</h2>
+        <div id="lista-tags">Carregando...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://' + 'gpuhhkwujbicpjkpdphz.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWhoa3d1amJpY3Bqa3BkcGh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjIyMTAsImV4cCI6MjExMzUzODIxMH0.DR2G2bzxbzjZL0w5Yw_yri1SnsbUcOcTnm8LbzA8qTs';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const URL_BASE_CLIENTE = 'https://' + 'eletronode.github.io/tag-bebe/?id=';
+
+    async function verificarSessao() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        gerarCodigoAleatorio();
+        carregarTags();
+      }
+    }
+
+    async function fazerLogin() {
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-pass').value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) { alert('Acesso negado: ' + error.message); return; }
+      verificarSessao();
+    }
+
+    async function sair() {
+      await db.auth.signOut();
+      window.location.reload();
+    }
+
+    function gerarCodigoAleatorio() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'TAG';
+      for (let i = 0; i < 5; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      document.getElementById('novo-id').value = code;
+    }
+
+    async function criarTag() {
+      const id = document.getElementById('novo-id').value.trim().toUpperCase();
+      const plano = document.getElementById('novo-plano').value;
+      if (!id) return;
+
+      const { error } = await db.from('perfis_nfc').insert([{ id, plano, ativado: false }]);
+      if (error) { alert('Erro ao criar tag (talvez o código já exista): ' + error.message); return; }
+
+      const linkCompleto = URL_BASE_CLIENTE + id;
+      navigator.clipboard.writeText(linkCompleto);
+      alert(`Tag ${id} (${plano.toUpperCase()}) criada!\n\nLink copiado para gravar no NFC Tools:\n${linkCompleto}`);
+
+      gerarCodigoAleatorio();
+      carregarTags();
+    }
+
+    async function carregarTags() {
+      const { data, error } = await db.from('perfis_nfc').select('*').order('atualizado_em', { ascending: false });
+      if (error) return;
+
+      document.getElementById('total-tags').innerText = data.length;
+      const lista = document.getElementById('lista-tags');
+      lista.innerHTML = '';
+
+      data.forEach(t => {
+        const status = t.ativado ? `✅ ${t.nome_bebe || 'Ativada'}` : '⏳ Aguardando ativação';
+        const classePlano = 'b-' + (t.plano || 'basico');
+        const link = URL_BASE_CLIENTE + t.id;
+
+        lista.innerHTML += `
+          <div class="tag-row">
+            <div>
+              <strong style="font-size:15px; color:#38BDF8;">${t.id}</strong>
+              <span class="badge ${classePlano}">${t.plano || 'basico'}</span>
+              <div style="font-size:12px; color:#94A3B8; margin-top:4px;">${status}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button onclick="copiarLink('${link}')" class="btn btn-sm btn-primary">Copiar Link</button>
+              <button onclick="deletarTag('${t.id}')" class="btn btn-sm btn-danger">Excluir</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function copiarLink(url) {
+      navigator.clipboard.writeText(url);
+      alert('Link copiado:\n' + url);
+    }
+
+    async function deletarTag(id) {
+      if (!confirm(`Excluir permanentemente a tag ${id}?`)) return;
+      const { error } = await db.from('perfis_nfc').delete().eq('id', id);
+      if (error) { alert('Erro ao excluir.'); return; }
+      carregarTags();
+    }
+
+    verificarSessao();
+  </script>
+</body>
+</html>
