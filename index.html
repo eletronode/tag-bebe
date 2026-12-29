@@ -426,7 +426,7 @@
       navigator.geolocation.getCurrentPosition(async pos => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        const linkMapa = 'https://' + 'https://google.com' + lat + ',' + lng;
+        const linkMapa = 'https://' + 'www.google.com' + '/maps?q=' + lat + ',' + lng;
 
         const WEBHOOK_MAKE = 'https://hook.us2.make.com/5ajr4svfdne23ef8rc0lyhadsfc1alc9';
         try {
