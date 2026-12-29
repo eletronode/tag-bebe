@@ -43,10 +43,11 @@
     .container { width: 100%; max-width: 440px; }
     .brand-bar { text-align: center; margin-bottom: 16px; font-weight: 800; font-size: 15px; color: var(--primary); }
     .card {
-      background: var(--card-bg); backdrop-filter: blur(12px);
+      background: #1E293B;
       border: 1px solid var(--card-border); border-radius: 22px;
       padding: 22px 18px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45); margin-bottom: 16px;
     }
+
     .header { text-align: center; border-bottom: 1px solid var(--card-border); padding-bottom: 16px; margin-bottom: 16px; }
     .badge {
       display: inline-block; background: rgba(56, 189, 248, 0.14); border: 1px solid var(--primary);
@@ -406,15 +407,30 @@
       document.getElementById('modal-cofre').classList.remove('hidden');
     }
 
-    function enviarLocalizacaoGPS() {
+      function enviarLocalizacaoGPS() {
       if (!navigator.geolocation) {
-        alert('Seu navegador não suporta envio de GPS. Use os botões de WhatsApp acima.');
+        alert('Seu navegador não suporta GPS. Use os botões de WhatsApp acima.');
         return;
       }
-      navigator.geolocation.getCurrentPosition(pos => {
+      navigator.geolocation.getCurrentPosition(async pos => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
         const linkMapa = 'https://' + 'https://google.com' + lat + ',' + lng;
+
+        const WEBHOOK_MAKE = 'https://hook.us2.make.com/5ajr4svfdne23ef8rc0lyhadsfc1alc9';
+        try {
+          await fetch(WEBHOOK_MAKE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tag_id: tagId,
+              crianca: perfilAtual.nome_bebe,
+              whatsapp_pai: '55' + limparNumero(perfilAtual.whats_resp1),
+              mapa: linkMapa
+            })
+          });
+        } catch (e) {}
+
         const texto = encodeURIComponent(`🚨 ALERTA VIP SAFETAG: Escaneamos a placa de ${perfilAtual.nome_bebe} agora! Localização GPS: ${linkMapa}`);
         const destino = limparNumero(perfilAtual.whats_resp1);
         window.open('https://' + 'wa.me/55' + destino + '?text=' + texto, '_blank');
@@ -422,6 +438,7 @@
         alert('Por favor, permita o acesso à localização no navegador para enviar o GPS aos pais.');
       });
     }
+
 
     function abrirEdicao() {
       const pinDigitado = prompt('Digite o PIN de segurança cadastrado na ativação:');
