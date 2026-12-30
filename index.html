@@ -42,6 +42,15 @@
     }
     .container { width: 100%; max-width: 440px; }
     .brand-bar { text-align: center; margin-bottom: 16px; font-weight: 800; font-size: 15px; color: var(--primary); }
+    .brand-logo {
+      height: 54px;
+      width: auto;
+      background: #FFFFFF;
+      padding: 6px 16px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
     .card {
       background: #1E293B;
       border: 1px solid var(--card-border); border-radius: 22px;
@@ -96,7 +105,10 @@
 </head>
 <body>
   <div class="container">
-    <div class="brand-bar">🛡️ SAFETAG KIDS</div>
+    <div class="brand-bar">
+      <img src="logo.png" alt="SafeTag Kids by Eletronode" class="brand-logo">
+    </div>
+
 
     <div id="loading" class="card" style="text-align:center; padding: 36px 20px;">
       <div style="color: var(--primary); font-weight: 700;">Conectando à identificação...</div>
